@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>House Motor Bill V3</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Motor Bill Splitter</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --bg-body: #f1f5f9;
+            --bg-card: #ffffff;
+            
+            --paid-bg: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            --paid-border: #10b981;
+            --paid-text: #064e3b;
+            
+            --unpaid-bg: #ffffff;
+            --unpaid-border: #e2e8f0;
+            --unpaid-text: #475569;
+            
+            --due-highlight-bg: #ffe4e6;
+            --due-highlight-border: #f43f5e;
+            --due-highlight-text: #881337;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 16px;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            margin: 0;
+            padding: 20px;
+            padding-bottom: 180px; 
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        * { box-sizing: border-box; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: var(--text-main);
+            margin-bottom: 30px;
+            font-weight: 800;
+            font-size: 2.5rem;
+            letter-spacing: -1px;
+            background: linear-gradient(to right, #4f46e5, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .controls {
+            background: var(--bg-card);
+            padding: 24px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-md);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+
+        .controls::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+            background: linear-gradient(90deg, var(--primary), #818cf8, #c084fc);
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 220px; }
+        
+        label {
+            font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        
+        input[type="number"], input[type="month"], input[type="password"], input[type="text"] {
+            padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px; font-size: 1rem;
+            background: #f8fafc; transition: all 0.2s; font-family: inherit; font-weight: 600; color: var(--text-main);
+            width: 100%;
+        }
+        
+        input:focus {
+            outline: none; border-color: var(--primary); background: #fff;
+            box-shadow: 0 0 0 4px var(--primary-light);
+        }
+        
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        
+        button {
+            padding: 14px 20px; border-radius: 12px; cursor: pointer; transition: all 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-weight: 600; font-size: 0.9rem; border: none; white-space: nowrap;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-primary:hover { background-color: #4338ca; transform: translateY(-2px); }
+        .btn-secondary { background-color: white; border: 2px solid var(--border); color: var(--text-main); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); background: #f8fafc; }
+        .btn-danger { background-color: #fee2e2; color: #ef4444; border: 2px solid #fee2e2; }
+        .btn-danger:hover { background-color: #fecaca; border-color: #fca5a5; }
+
+        .houses-container { margin-bottom: 30px; }
+        .houses-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        
+        .month-display {
+            font-size: 1.25rem; font-weight: 800; color: var(--text-main);
+            background: white; padding: 8px 20px; border-radius: 50px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+        }
+        
+        .houses-grid {
+            display: grid; 
+            grid-template-columns: repeat(4, 1fr); 
+            gap: 20px;
+        }
+        
+        .house {
+            background: var(--bg-card); border-radius: var(--radius); padding: 20px;
+            text-align: center; min-height: 150px; display: flex; flex-direction: column;
+            justify-content: space-between; position: relative;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid var(--border); box-shadow: var(--shadow-sm);
+        }
+        
+        .house:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        
+        .house.paid { background: var(--paid-bg); border-color: var(--paid-border); }
+        .house.paid .house-number { color: var(--paid-text); }
+        .house.paid .bill-amount { color: var(--paid-text); }
+        
+        .house.unpaid { border-color: var(--due-highlight-border); background: var(--due-highlight-bg); }
+        .house.unpaid .house-number { color: var(--due-highlight-text); }
+        
+        .house-header { display: flex; justify-content: center; align-items: center; width: 100%; position: relative; }
+        .house-number { font-weight: 700; font-size: 1.1rem; margin-bottom: 5px; z-index: 1; }
+
+        .bill-amount { font-size: 1.8rem; color: var(--text-main); font-weight: 800; margin: 10px 0; z-index: 1; }
+
+        .toggle-wrapper { margin-top: auto; z-index: 1; padding-top: 10px; }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1; transition: .4s; border-radius: 34px; border: 2px solid white;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 20px; width: 20px; left: 2px; bottom: 2px;
+            background-color: white; transition: .4s; border-radius: 50%; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        input:checked + .slider { background-color: var(--paid-border); }
+        input:checked + .slider:before { transform: translateX(22px); }
+
+        .summary { background: var(--bg-card); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow-md); margin-bottom: 30px; border: 1px solid var(--border); }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .summary-item { background: #f8fafc; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid transparent; }
+        .summary-label { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 5px; font-weight: 700; text-transform: uppercase; }
+        .summary-value { font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+        .summary-item.collected { background: #ecfdf5; border-color: #a7f3d0; }
+        .summary-item.collected .summary-value { color: #047857; }
+
+        .chart-section { background: var(--bg-card); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow-md); margin-bottom: 30px; border: 1px solid var(--border); }
+        .chart-container { 
+            display: flex; 
+            align-items: flex-end; 
+            overflow-x: auto; 
+            overflow-y: visible; 
+            height: 250px; 
+            padding: 60px 10px 40px 10px; 
+            border-bottom: 2px solid var(--border); 
+            background: linear-gradient(to bottom, transparent 95%, #f1f5f9 96%); 
+            background-size: 100% 50px; 
+            position: relative; 
+            flex-wrap: nowrap; 
+            gap: 20px; 
+        }
+
+        .bar-wrapper { 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-end; 
+            align-items: center; 
+            min-width: 60px; 
+            position: relative; 
+            cursor: pointer; 
+            flex-shrink: 0; 
+        }
+        
+        .bar { 
+            width: 100%; 
+            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%); 
+            border-radius: 6px 6px 0 0; 
+            transition: height 0.6s; 
+            position: relative; 
+            box-shadow: 0 4px 6px rgba(79, 70, 229, 0.2); 
+            min-height: 4px; 
+            z-index: 1;
+        }
+        .bar:hover { opacity: 0.85; }
+        
+        .bar-tooltip { 
+            position: absolute; 
+            top: -55px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: #0f172a; 
+            color: white; 
+            padding: 8px 12px; 
+            border-radius: 6px; 
+            font-size: 0.8rem; 
+            white-space: nowrap; 
+            opacity: 0; 
+            pointer-events: none; 
+            z-index: 10; 
+            transition: opacity 0.2s; 
+            font-weight: 600; 
+            text-align: center; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            width: max-content;
+            max-width: 150px;
+        }
+        .bar-wrapper:hover .bar-tooltip { opacity: 1; z-index: 9999; }
+        
+        .bar-label { 
+            position: absolute; 
+            bottom: -30px; 
+            font-size: 0.85rem; 
+            color: var(--text-muted); 
+            font-weight: 700; 
+            text-align: center; 
+            width: 100%; 
+            line-height: 1.2;
+        }
+        
+        .history { background: var(--bg-card); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--border); }
+        
+        /* HIDDEN SCROLLBAR */
+        #historyList { 
+            max-height: 350px; 
+            overflow-y: auto; 
+            padding-right: 5px; 
+            scrollbar-width: none; /* Firefox */
+        }
+        #historyList::-webkit-scrollbar { 
+            display: none; /* Chrome/Safari */
+        }
+
+        .bill-item { background: #f8fafc; padding: 12px 16px; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; border: 1px solid transparent; transition: all 0.2s; }
+        .bill-item:hover { background: white; border-color: var(--primary-light); box-shadow: var(--shadow-sm); }
+        .bill-info { display: flex; align-items: center; gap: 12px; }
+        .bill-icon-bg { width: 36px; height: 36px; background: var(--primary-light); color: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+        .bill-date { font-weight: 600; font-size: 0.9rem; color: var(--text-main); }
+        .bill-sub { font-size: 0.8rem; color: var(--text-muted); }
+        .bill-total { font-weight: 700; font-size: 1.1rem; color: var(--text-main); }
+        .bill-action-btn { margin-left: 10px; background: white; border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; }
+        .bill-action-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Footer Stats */
+        .footer-stats { 
+            position: fixed; 
+            bottom: 0; 
+            left: 0; 
+            width: 100%; 
+            background: rgba(255, 255, 255, 0.95); 
+            backdrop-filter: blur(10px); 
+            -webkit-backdrop-filter: blur(10px); 
+            color: var(--text-main); 
+            padding: 15px 30px; 
+            display: flex; 
+            justify-content: center; 
+            gap: 40px; 
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05); 
+            z-index: 1000; 
+            border-top: 1px solid rgba(255,255,255,0.5); 
+            flex-wrap: wrap;
+        }
+        .footer-stat-item { text-align: center; }
+        .footer-stat-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; font-weight: 700; letter-spacing: 0.5px; }
+        .footer-stat-value { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+        
+        .notification { 
+            position: fixed; 
+            top: 25px; 
+            right: 25px; 
+            padding: 16px 24px; 
+            background: white; 
+            color: var(--text-main); 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            /* Z-Index changed to 4000 to appear above modals */
+            z-index: 4000; 
+            border-left: 5px solid var(--paid-border); 
+            font-weight: 600; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px;
+            transform: translateY(0);
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+        .notification.hidden {
+            transform: translateY(-20px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .notification.error { border-left-color: var(--due-highlight-border); }
+        
+        .modal { display: none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        .modal-content { background-color: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 400px; box-shadow: var(--shadow-lg); text-align: center; }
+        .modal-header h3 { margin: 0 0 10px 0; font-size: 1.25rem; color: var(--text-main); }
+        .modal-body { color: var(--text-muted); margin-bottom: 25px; line-height: 1.5; }
+        .modal-footer { display: flex; justify-content: center; gap: 15px; }
+        
+        .pin-input-container { margin: 20px 0; }
+        .pin-input-container input { 
+            text-align: center; 
+            letter-spacing: 5px; 
+            font-size: 1.5rem; 
+            font-family: monospace; 
+        }
+
+        @media (max-width: 768px) {
+            .controls { flex-direction: column; align-items: stretch; padding: 15px; }
+            .btn-group { width: 100%; justify-content: space-between; }
+            .btn-group button { flex: 1; padding: 12px; font-size: 0.85rem; }
+            .btn-group button i { margin: 0; } 
+            .btn-group button span { display: none; } 
+            .btn-group button:first-child span { display: inline; } 
+            .houses-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 12px; }
+            .house { min-height: 140px; padding: 15px 10px; }
+            .bill-amount { font-size: 1.4rem; }
+            
+            .footer-stats { 
+                flex-direction: column; 
+                gap: 10px; 
+                padding: 15px; 
+                height: auto; 
+            }
+            .footer-stat-item { 
+                display: flex; 
+                justify-content: space-between; 
+                width: 100%; 
+                padding: 0 10px; 
+                border-bottom: 1px dashed var(--border); 
+                padding-bottom: 5px; 
+            }
+            .footer-stat-item:last-child { border-bottom: none; padding-bottom: 0; }
+            
+            .bill-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .bill-action-btn { width: 100%; margin-left: 0; text-align: center; }
+            .bill-info { width: 100%; justify-content: space-between; }
+            body { padding-bottom: 280px; }
+        }
+
+        /* PRINT STYLES */
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background: white; color: black; padding: 0; margin: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; font-size: 10pt; }
+            .container { max-width: 100%; width: 100%; margin: 0; padding: 0; }
+            .controls, .btn-group, .toggle-switch, .status-indicator, .history, .footer-stats, .chart-section, .notification, .modal, .btn-secondary, .btn-danger, .btn-primary, .bill-action-btn {
+                display: none !important;
+            }
+            .summary { display: block !important; box-shadow: none; border: none; padding: 0; margin-bottom: 10px; }
+            .summary-grid { display: flex; justify-content: space-between; gap: 5px; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 10px; }
+            .summary-item { background: none; border: 1px solid #ccc; padding: 5px; flex: 1; text-align: center; border-radius: 4px; }
+            .summary-label { font-size: 7pt; margin-bottom: 0; }
+            .summary-value { font-size: 11pt; }
+            .houses-container { display: block !important; margin: 0; page-break-inside: avoid; }
+            .houses-header { display: none; }
+            .houses-grid { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 5px !important; border: none; }
+            .house { border: 1px solid #000 !important; break-inside: avoid; box-shadow: none; min-height: 80px !important; padding: 10px !important; margin: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 4px; }
+            .house.paid { background-color: #d1fae5 !important; border-color: #047857 !important; color: #064e3b !important; }
+            .house.unpaid { background-color: #ffe4e6 !important; border-color: #e11d48 !important; color: #881337 !important; }
+            .house-number { font-size: 11pt; font-weight: bold; margin: 0; color: inherit !important; }
+            .bill-amount { font-size: 12pt; font-weight: 800; margin: 5px 0; color: inherit !important; }
+            .house-header { display: none; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-bolt"></i> House Motor Bill</h1>
+        
+        <div class="controls">
+            <div class="input-group">
+                <label for="billMonth">Select Month</label>
+                <input type="month" id="billMonth">
+            </div>
+            
+            <div class="input-group">
+                <label for="totalBill">Total Bill (₹)</label>
+                <input type="number" id="totalBill" placeholder="0.00" step="0.01" min="0">
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn-primary" onclick="calculateBill()"><i class="fas fa-calculator"></i> <span>Calculate</span></button>
+                <button class="btn-secondary" onclick="shareBill()"><i class="fas fa-share-alt"></i></button>
+                <button class="btn-secondary" onclick="printBill()"><i class="fas fa-print"></i></button>
+                <button class="btn-secondary" onclick="saveBill(false)"><i class="fas fa-save"></i></button>
+                <!-- Export/Import -->
+                <button class="btn-secondary" onclick="exportData()" title="Export Data"><i class="fas fa-file-export"></i></button>
+                <button class="btn-secondary" onclick="triggerImport()" title="Import Data"><i class="fas fa-file-import"></i></button>
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(this)">
+                
+                <!-- Settings Button (Create PIN) -->
+                <button class="btn-secondary" onclick="showPinModal()" title="Settings / Change PIN"><i class="fas fa-cog"></i></button>
+                
+                <button class="btn-danger" onclick="showResetModal()"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        </div>
+        
+        <div class="houses-container">
+            <div class="houses-header">
+                <h2 style="margin:0; color:var(--text-main);">Payments</h2>
+                <div class="month-display" id="monthDisplay">Select Month</div>
+            </div>
+            <div class="houses-grid" id="housesGrid"></div>
+        </div>
+        
+        <div class="summary">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">Total Bill</div>
+                    <div class="summary-value" id="totalSummary">₹0</div>
+                </div>
+                <div class="summary-item collected">
+                    <div class="summary-label">Collected</div>
+                    <div class="summary-value" id="collectedSummary">₹0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Pending</div>
+                    <div class="summary-value" id="pendingSummary">₹0</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Progress</div>
+                    <div class="summary-value" id="paidCount" style="font-size:1.4rem">0/16</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h3 style="margin:0 0 15px 0; color:var(--text-main); font-size:1.1rem; font-weight:700;"><i class="fas fa-chart-line"></i> Monthly Spending Trend</h3>
+            <div id="chartContainer" class="chart-container"></div>
+        </div>
+        
+        <div class="history">
+            <h3 style="margin:0 0 15px 0; color:var(--text-main); font-size:1.1rem; font-weight:700;"><i class="fas fa-history"></i> History</h3>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <!-- Footer Stats -->
+    <div class="footer-stats">
+        <div class="footer-stat-item">
+            <div class="footer-stat-label">Months</div>
+            <div class="footer-stat-value" id="footerTotalMonths">0</div>
+        </div>
+        <div class="footer-stat-item">
+            <div class="footer-stat-label">Total Paid</div>
+            <div class="footer-stat-value" id="footerTotalPaid">₹0</div>
+        </div>
+        <div class="footer-stat-item">
+            <div class="footer-stat-label">Fully Paid</div>
+            <div class="footer-stat-value" id="footerFullyPaid">0</div>
+        </div>
+        <div class="footer-stat-item">
+            <div class="footer-stat-label">Highest Bill</div>
+            <div class="footer-stat-value" id="footerHighestBill">₹0</div>
+        </div>
+        <div class="footer-stat-item">
+            <div class="footer-stat-label">Lowest Bill</div>
+            <div class="footer-stat-value" id="footerLowestBill">₹0</div>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification hidden"></div>
+    
+    <!-- Reset Modal -->
+    <div id="resetModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shield-alt" style="color:var(--primary)"></i> Security Check</h3>
+                <button onclick="closeResetModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8; margin-left:auto;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>To permanently delete all data, please enter your PIN.</p>
+                <div class="pin-input-container">
+                    <input type="password" id="deletePin" placeholder="PIN" maxlength="4">
+                </div>
+                <!-- Removed "Default is 0000" text here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeResetModal()">Cancel</button>
+                <button class="btn-danger" onclick="verifyAndReset()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIN Settings Modal -->
+    <div id="pinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-key" style="color:var(--primary)"></i> Change Security PIN</h3>
+                <button onclick="closePinModal()" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#94a3b8; margin-left:auto;">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Set a new 4-digit PIN for data deletion.</p>
+                
+                <!-- Added Current PIN Input -->
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>Current PIN</label>
+                    <input type="password" id="oldPin" placeholder="Current PIN" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+
+                <div class="input-group" style="margin-bottom: 15px;">
+                    <label>New PIN</label>
+                    <input type="password" id="newPin" placeholder="0000" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+
+                <div class="input-group">
+                    <label>Confirm PIN</label>
+                    <input type="password" id="confirmPin" placeholder="0000" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closePinModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveNewPin()">Save PIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONSTANTS
+        const PIN_KEY = 'motorBillPin';
+        
+        function initializeHouses() {
+            const grid = document.getElementById('housesGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= 16; i++) {
+                const house = document.createElement('div');
+                house.className = 'house';
+                house.innerHTML = `
+                    <div class="house-header">
+                        <div class="house-number">House ${i}</div>
+                    </div>
+                    <div class="bill-amount">₹0</div>
+                    <div class="toggle-wrapper">
+                        <label class="toggle-switch">
+                            <input type="checkbox" class="paid-toggle" onchange="updateHouseStatus(this)">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                `;
+                grid.appendChild(house);
+            }
+        }
+
+        // --- PIN LOGIC ---
+        function getPin() {
+            return localStorage.getItem(PIN_KEY) || '0000';
+        }
+
+        function showPinModal() {
+            document.getElementById('oldPin').value = '';
+            document.getElementById('newPin').value = '';
+            document.getElementById('confirmPin').value = '';
+            document.getElementById('pinModal').style.display = 'flex';
+        }
+
+        function closePinModal() {
+            document.getElementById('pinModal').style.display = 'none';
+        }
+
+        function saveNewPin() {
+            const oldPinInput = document.getElementById('oldPin').value;
+            const newPin = document.getElementById('newPin').value;
+            const confirmPin = document.getElementById('confirmPin').value;
+            const currentSavedPin = getPin();
+
+            // 1. Check if Current PIN matches
+            if (oldPinInput !== currentSavedPin) {
+                showNotification('Incorrect current PIN', true);
+                return;
+            }
+
+            // 2. Check Length
+            if (newPin.length !== 4) {
+                showNotification('New PIN must be 4 digits', true);
+                return;
+            }
+
+            // 3. Check Match
+            if (newPin !== confirmPin) {
+                showNotification('New PINs do not match', true);
+                return;
+            }
+
+            // 4. Save
+            localStorage.setItem(PIN_KEY, newPin);
+            closePinModal();
+            showNotification('PIN updated successfully!');
+        }
+
+        function updateMonthDisplay() {
+            const monthInput = document.getElementById('billMonth');
+            const monthDisplay = document.getElementById('monthDisplay');
+            
+            if (monthInput.value) {
+                const date = new Date(monthInput.value + '-01');
+                const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                                   'July', 'August', 'September', 'October', 'November', 'December'];
+                const monthStr = monthNames[date.getMonth()] + ' ' + date.getFullYear();
+                monthDisplay.textContent = monthNames[date.getMonth()].substring(0,3) + ' ' + date.getFullYear();
+            } else {
+                monthDisplay.textContent = 'Select Month';
+            }
+        }
+
+        function handleMonthChange() {
+            const monthInput = document.getElementById('billMonth');
+            const monthValue = monthInput.value;
+            updateMonthDisplay();
+            if (!monthValue) return;
+            let savedBills = getBills();
+            const index = savedBills.findIndex(bill => bill.month === monthValue);
+            if (index !== -1) loadBill(index, false);
+            else resetViewForNewMonth();
+        }
+
+        function resetViewForNewMonth() {
+            document.getElementById('totalBill').value = '';
+            const houses = document.querySelectorAll('.house');
+            houses.forEach(house => {
+                house.querySelector('.bill-amount').textContent = '₹0';
+                house.querySelector('.paid-toggle').checked = false;
+                house.classList.remove('paid', 'unpaid');
+            });
+            updateSummary(0, 0);
+            updateMonthDisplay();
+        }
+
+        function calculateBill() {
+            const totalBillInput = document.getElementById('totalBill');
+            const totalBill = parseFloat(totalBillInput.value);
+            const monthInput = document.getElementById('billMonth');
+            
+            if (!monthInput.value) { showNotification('Please select a month.', true); return; }
+            if (!totalBill || totalBill <= 0) { showNotification('Invalid amount.', true); return; }
+            
+            const houses = document.querySelectorAll('.house');
+            const perHouse = totalBill / 16;
+            
+            houses.forEach(house => {
+                house.querySelector('.bill-amount').textContent = '₹' + perHouse.toFixed(0);
+                house.style.transform = 'scale(1.02)';
+                setTimeout(() => house.style.transform = 'scale(1)', 200);
+            });
+            
+            const checkboxes = document.querySelectorAll('.paid-toggle');
+            const paidCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            updateSummary(totalBill, paidCount * perHouse);
+            
+            saveBill(true); 
+            showNotification('Bill calculated & saved!');
+        }
+
+        function updateHouseStatus(checkbox) {
+            const house = checkbox.closest('.house');
+            
+            if (checkbox.checked) {
+                house.classList.remove('unpaid'); house.classList.add('paid');
+            } else {
+                house.classList.remove('paid'); house.classList.add('unpaid');
+            }
+            
+            recalcSummary();
+            saveBill(true);
+        }
+
+        function recalcSummary() {
+            const totalBillText = document.getElementById('totalSummary').textContent;
+            const totalBill = parseFloat(totalBillText.replace('₹', '')) || 0;
+            const checkboxes = document.querySelectorAll('.paid-toggle');
+            const paidCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const perHouse = totalBill / 16;
+            updateSummary(totalBill, paidCount * perHouse);
+        }
+
+        function updateSummary(totalBill, collectedAmount) {
+            const pendingAmount = totalBill - collectedAmount;
+            const totalStr = '₹' + totalBill.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            document.getElementById('totalSummary').textContent = totalStr;
+            document.getElementById('collectedSummary').textContent = '₹' + collectedAmount.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            document.getElementById('pendingSummary').textContent = '₹' + pendingAmount.toLocaleString('en-IN', {maximumFractionDigits: 0});
+            const checkboxes = document.querySelectorAll('.paid-toggle');
+            const paidCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+            document.getElementById('paidCount').textContent = paidCount + '/16';
+        }
+
+        function renderChart(bills) {
+            const container = document.getElementById('chartContainer');
+            container.innerHTML = '';
+            if (bills.length === 0) { 
+                container.innerHTML = '<div style="width:100%; text-align:center; color:#cbd5e1; align-self:center; font-size:0.9rem">No Data Available</div>'; 
+                return; 
+            }
+            const sortedBills = [...bills].sort((a, b) => new Date(a.month) - new Date(b.month));
+            const maxBill = Math.max(...sortedBills.map(b => parseFloat(b.totalBill))) || 1;
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+            sortedBills.forEach((bill) => {
+                const date = new Date(bill.month + '-01');
+                const label = monthNames[date.getMonth()] + " '" + date.getFullYear().toString().substr(-2);
+                const val = parseFloat(bill.totalBill);
+                const heightPercent = (val / maxBill) * 90;
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bar-wrapper';
+                wrapper.innerHTML = `
+                    <div class="bar-tooltip">₹${val} <br><span style="font-size:0.65rem; color:#cbd5e1">${bill.month}</span></div>
+                    <div class="bar" style="height: ${heightPercent}%;"></div>
+                    <div class="bar-label">${label}</div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        function getBills() {
+            try { const stored = localStorage.getItem('motorBills'); return stored ? JSON.parse(stored) : []; } 
+            catch (e) { return []; }
+        }
+
+        function saveBill(silent = false) {
+            const totalBill = document.getElementById('totalBill').value;
+            const monthInput = document.getElementById('billMonth');
+            if (!monthInput.value || !totalBill || parseFloat(totalBill) <= 0) {
+                if(!silent) showNotification('Save failed: Incomplete data', true);
+                return;
+            }
+            const houses = document.querySelectorAll('.house');
+            const billData = { month: monthInput.value, totalBill: totalBill, rows: [] };
+            for (let row = 0; row < 4; row++) {
+                const rowData = { rowNumber: row + 1, houses: [] };
+                for (let col = 0; col < 4; col++) {
+                    const idx = row * 4 + col;
+                    const house = houses[idx];
+                    rowData.houses.push({
+                        houseNumber: idx + 1,
+                        amount: house.querySelector('.bill-amount').textContent,
+                        paid: house.querySelector('.paid-toggle').checked
+                    });
+                }
+                billData.rows.push(rowData);
+            }
+            let savedBills = getBills();
+            const existingIndex = savedBills.findIndex(bill => bill.month === monthInput.value);
+            if (existingIndex !== -1) savedBills[existingIndex] = billData;
+            else savedBills.push(billData);
+            
+            savedBills.sort((a, b) => new Date(b.month) - new Date(a.month));
+            localStorage.setItem('motorBills', JSON.stringify(savedBills));
+            loadHistory();
+        }
+
+        function loadHistory() {
+            const savedBills = getBills();
+            const historyList = document.getElementById('historyList');
+            renderChart(savedBills);
+            updateFooterStats(savedBills);
+
+            if (savedBills.length === 0) {
+                historyList.innerHTML = '<div style="text-align:center; padding:20px; color:#cbd5e1; font-size:0.9rem">History is empty</div>';
+                return;
+            }
+            historyList.innerHTML = '';
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            savedBills.forEach((bill, index) => {
+                const date = new Date(bill.month + '-01');
+                const monthYear = monthNames[date.getMonth()] + ' ' + date.getFullYear();
+                let paidCount = 0;
+                bill.rows.forEach(row => row.houses.forEach(h => { if(h.paid) paidCount++; }));
+                
+                const div = document.createElement('div');
+                div.className = 'bill-item';
+                div.innerHTML = `
+                    <div class="bill-info">
+                        <div class="bill-icon-bg"><i class="far fa-calendar-alt"></i></div>
+                        <div>
+                            <div class="bill-date">${monthYear}</div>
+                            <div class="bill-sub">${paidCount}/16 Houses Paid</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center;">
+                        <div class="bill-total">₹${bill.totalBill}</div>
+                        <button class="bill-action-btn" onclick="loadBill(${index})">Load</button>
+                    </div>
+                `;
+                historyList.appendChild(div);
+            });
+        }
+
+        function updateFooterStats(bills) {
+            const totalMonths = bills.length;
+            let totalPaid = 0;
+            let fullyPaid = 0;
+            const amounts = [];
+
+            bills.forEach(bill => {
+                const amt = parseFloat(bill.totalBill);
+                totalPaid += amt;
+                amounts.push(amt);
+                
+                let pCount = 0;
+                bill.rows.forEach(r => r.houses.forEach(h => { if(h.paid) pCount++; }));
+                if(pCount === 16) fullyPaid++;
+            });
+
+            const highest = amounts.length > 0 ? Math.max(...amounts) : 0;
+            const lowest = amounts.length > 0 ? Math.min(...amounts) : 0;
+
+            document.getElementById('footerTotalMonths').textContent = totalMonths;
+            document.getElementById('footerTotalPaid').textContent = '₹' + totalPaid.toLocaleString('en-IN');
+            document.getElementById('footerFullyPaid').textContent = fullyPaid;
+            document.getElementById('footerHighestBill').textContent = '₹' + highest.toLocaleString('en-IN');
+            document.getElementById('footerLowestBill').textContent = '₹' + lowest.toLocaleString('en-IN');
+        }
+
+        function loadBill(index, triggerMonthChange = true) {
+            const savedBills = getBills();
+            if (index < 0 || index >= savedBills.length) return;
+            const bill = savedBills[index];
+            document.getElementById('billMonth').value = bill.month;
+            document.getElementById('totalBill').value = bill.totalBill;
+            updateMonthDisplay();
+            
+            const houses = document.querySelectorAll('.house');
+            let houseIndex = 0;
+            bill.rows.forEach(row => {
+                row.houses.forEach(houseData => {
+                    if (houseIndex < houses.length) {
+                        const el = houses[houseIndex];
+                        el.querySelector('.bill-amount').textContent = houseData.amount;
+                        el.querySelector('.paid-toggle').checked = houseData.paid;
+                        el.className = 'house ' + (houseData.paid ? 'paid' : 'unpaid');
+                        houseIndex++;
+                    }
+                });
+            });
+            
+            const totalBill = parseFloat(bill.totalBill);
+            let paidCount = 0;
+            bill.rows.forEach(r => r.houses.forEach(h => { if(h.paid) paidCount++; }));
+            const perHouse = totalBill / 16;
+            updateSummary(totalBill, paidCount * perHouse);
+            if(!triggerMonthChange) showNotification('Bill loaded!');
+        }
+
+        let notificationTimeout; 
+
+        function showNotification(msg, isError) {
+            const n = document.getElementById('notification');
+            
+            if (notificationTimeout) {
+                clearTimeout(notificationTimeout);
+            }
+
+            n.innerHTML = isError ? `<i class="fas fa-times-circle" style="color:var(--due-highlight-border)"></i> ${msg}` : `<i class="fas fa-check-circle" style="color:var(--paid-border)"></i> ${msg}`;
+            n.className = isError ? 'notification error' : 'notification';
+            
+            n.classList.remove('hidden');
+            n.style.display = 'flex';
+            n.style.opacity = '1';
+            n.style.transform = 'translateY(0)';
+
+            notificationTimeout = setTimeout(() => {
+                n.classList.add('hidden');
+                setTimeout(() => {
+                    n.style.display = 'none';
+                }, 300);
+            }, 3000);
+        }
+
+        function shareBill() {
+            const totalBill = document.getElementById('totalBill').value;
+            const monthInput = document.getElementById('billMonth');
+            if (!totalBill || parseFloat(totalBill) <= 0) { showNotification('Calculate first', true); return; }
+            const date = new Date(monthInput.value + '-01');
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const monthStr = monthNames[date.getMonth()] + ' ' + date.getFullYear();
+            
+            const perHouse = (parseFloat(totalBill) / 16).toFixed(2);
+            
+            const text = `Motor Bill\nMonth: ${monthStr}\nTotal Bill: ₹${totalBill}\nSplit Amount: ₹${perHouse}`;
+            
+            if (navigator.share) navigator.share({title: 'Bill', text: text});
+            else { navigator.clipboard.writeText(text); showNotification('Copied!'); }
+        }
+
+        function printBill() {
+            window.print();
+        }
+
+        // --- PIN & RESET LOGIC ---
+        function showResetModal() { 
+            document.getElementById('deletePin').value = ''; // Clear PIN
+            document.getElementById('resetModal').style.display = 'flex'; 
+        }
+        function closeResetModal() { document.getElementById('resetModal').style.display = 'none'; }
+        
+        function verifyAndReset() {
+            const pin = document.getElementById('deletePin').value;
+            const savedPin = getPin(); // Get dynamic PIN
+            
+            if (pin === savedPin) {
+                localStorage.removeItem('motorBills');
+                document.getElementById('billMonth').value = '';
+                document.getElementById('totalBill').value = '';
+                resetViewForNewMonth();
+                loadHistory();
+                closeResetModal();
+                showNotification('Data cleared successfully');
+            } else {
+                showNotification('Incorrect PIN', true);
+                document.getElementById('deletePin').value = '';
+                document.getElementById('deletePin').focus();
+            }
+        }
+
+        // --- EXPORT & IMPORT LOGIC ---
+        function exportData() {
+            const data = localStorage.getItem('motorBills');
+            if (!data) {
+                showNotification('No data to export', true);
+                return;
+            }
+            
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            const now = new Date();
+            const dateStr = now.toISOString().split('T')[0];
+            a.download = `motor_bills_backup_${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showNotification('Data exported!');
+        }
+
+        function triggerImport() {
+            document.getElementById('importFile').click();
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const json = JSON.parse(e.target.result);
+                    if (Array.isArray(json)) {
+                        localStorage.setItem('motorBills', JSON.stringify(json));
+                        loadHistory();
+                        const savedBills = getBills();
+                        if (savedBills.length > 0) {
+                            loadBill(0, false);
+                        } else {
+                            resetViewForNewMonth();
+                        }
+                        showNotification('Data imported successfully!');
+                    } else {
+                        throw new Error('Invalid format');
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showNotification('Error: Invalid file format', true);
+                }
+                input.value = ''; 
+            };
+            reader.readAsText(file);
+        }
+
+        window.onclick = function(e) { 
+            if(e.target === document.getElementById('resetModal')) closeResetModal();
+            if(e.target === document.getElementById('pinModal')) closePinModal();
+        };
+
+        window.onload = function() {
+            initializeHouses();
+            const now = new Date();
+            const currentMonth = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+            document.getElementById('billMonth').value = currentMonth;
+            loadHistory();
+            handleMonthChange();
+            document.getElementById('billMonth').addEventListener('change', handleMonthChange);
+        };
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
